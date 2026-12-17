@@ -7,14 +7,14 @@ export function render(root: HTMLElement, onStart?: () => void) {
         <h1 class="title">Vapor</h1>
         <p class="tagline">The unblocked games website for the rest of us</p>
         <div class="cta">
-          <button class="btn" id="get-started">Get Started</button>
+          <button class="btn" id="get-started">Get Started</button><button class="btn" id="open-games">🎮 Games</button>
         </div>
       </div>
     </main>
   <div class="site-footer">© Scaratek 2025 · <a href="https://github.com/scaratech/ama2" target="_blank" rel="noreferrer noopener">Repo</a></div>
   `;
 
-    const gsBtn = root.querySelector('#get-started') as HTMLButtonElement | null;
+    const gsBtn = root.querySelector('#get-started') as HTMLButtonElement | null; const gamesBtn = root.querySelector('#open-games') as HTMLButtonElement | null; gamesBtn?.addEventListener('click', () => { history.pushState({page:'browse'}, '', '?page=browse'); window.dispatchEvent(new PopStateEvent('popstate')); });
     const uBtn = root.querySelector('#updater') as HTMLButtonElement | null;
 
     uBtn?.addEventListener('click', async () => {

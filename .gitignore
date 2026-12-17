@@ -6,4 +6,13 @@ core/
 games/
 public/images/
 public/map.json
-public/metadata.json
+public/metadata.json.env
+.env
+node_modules
+
+!core/
+!core/2048/
+!core/2048/**
+!public/images/
+!public/images/2048.png
+!public/map.json

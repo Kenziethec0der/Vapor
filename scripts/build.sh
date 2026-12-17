@@ -6,3 +6,5 @@ cp -r ./public/* ./build/
 mv ./dist-sw/sw.js ./build/sw.js
 rm -rf ./dist/ ./dist-sw/
 echo "Build completed successfully!"
+mkdir -p build/core
+cp -R core/2048 build/core/

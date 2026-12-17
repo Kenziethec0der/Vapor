@@ -1,9 +1,15 @@
+import { registerSearchApi } from "./search-api.js";
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
 import express from "express";
 
 const app = express();
 const PORT = 5500;
+
+app.use(express.json({ limit: "20kb" }));
+app.use((req, res, next) => { console.log("INCOMING REQUEST:", req.method, req.url); next(); });
+registerSearchApi(app);
+console.log("LIVE ROUTES:", app.router.stack.map(r => ({path: r.route?.path, methods: r.route?.methods})));
 
 
 let building = false;

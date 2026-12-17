@@ -1,199 +1,102 @@
-export type GameMeta = {
+type Game = {
     title: string;
     id: string;
-    image?: string;
+    icon: string;
+    url: string;
 };
 
-type BrowseState = {
-    games: GameMeta[];
-    filtered: GameMeta[];
-    query: string;
-};
-
-async function loadMetadata(): Promise<GameMeta[]> {
-    try {
-        const res = await fetch('/metadata.json');
-        if (!res.ok) throw new Error('Failed to load metadata.json');
-
-        const data = await res.json();
-        return Array.isArray(data.games) ? data.games : [];
-    } catch (err) {
-        console.error('[browse] metadata error', err);
-        return [];
-    }
-}
-
-function gameCard(g: GameMeta) {
-    const thumb = g.image ? `<img src="${g.image}" alt="${g.title} cover"/>` :
-        `<span style="color:var(--ctp-subtext0);">No image</span>`;
-
-    return `
-    <article class="card" data-id="${g.id}" data-title="${g.title.toLowerCase()}" tabindex="0" aria-label="${g.title}">
-      <div class="thumb">${thumb}</div>
-      <div class="meta"><div class="title">${g.title}</div></div>
-    </article>
-  `;
-}
-
-function suggestionsHTML(items: GameMeta[]) {
-    if (!items.length) return '';
-
-    return `
-    <div class="suggest" role="listbox">
-      ${items.slice(0, 6).map(g => `
-        <div class="suggest-item" data-id="${g.id}" role="option">
-          ${g.image ? `<img src="${g.image}" alt=""/>` : ''}
-          <span>${g.title}</span>
-        </div>`).join('')}
-    </div>
-  `;
-}
-
-import { render as renderPlayer } from './player';
+const games: Game[] = [
+    {title:"2048",id:"2048",icon:"🔢",url:"https://play2048.co/"},
+    {title:"Slope",id:"slope",icon:"🟢",url:"https://www.hoodamath.com/games/slope.html"},
+    {title:"Run 3",id:"run-3",icon:"🏃",url:"https://www.coolmathgames.com/0-run-3"},
+    {title:"World's Hardest Game",id:"worlds-hardest-game",icon:"🔴",url:"https://www.coolmathgames.com/0-worlds-hardest-game"},
+    {title:"Moto X3M",id:"moto-x3m",icon:"🏍️",url:"https://www.coolmathgames.com/0-moto-x3m"},
+    {title:"Basketball Stars",id:"basketball-stars",icon:"🏀",url:"https://www.crazygames.com/game/basketball-stars"},
+    {title:"Retro Bowl",id:"retro-bowl",icon:"🏈",url:"https://www.retrobowl.com/"},
+    {title:"Drift Boss",id:"drift-boss",icon:"🚗",url:"https://www.crazygames.com/game/drift-boss"},
+    {title:"Tunnel Rush",id:"tunnel-rush",icon:"🌈",url:"https://tunnelrush.com/"},
+    {title:"Cookie Clicker",id:"cookie-clicker",icon:"🍪",url:"https://orteil.dashnet.org/cookieclicker/"},
+    {title:"Fireboy and Watergirl",id:"fireboy-watergirl",icon:"🔥",url:"https://www.coolmathgames.com/0-fireboy-and-water-girl-in-the-forest-temple"},
+    {title:"Eggy Car",id:"eggy-car",icon:"🥚",url:"https://www.crazygames.com/game/eggy-car"},
+    {title:"Geometry Dash",id:"geometry-dash",icon:"🟪",url:"https://www.crazygames.com/game/geometry-dash-online"},
+    {title:"Paper.io 2",id:"paper-io-2",icon:"📝",url:"https://paper-io.com/"},
+    {title:"Little Alchemy 2",id:"little-alchemy-2",icon:"🧪",url:"https://littlealchemy2.com/"},
+    {title:"Snow Rider 3D",id:"snow-rider-3d",icon:"❄️",url:"https://www.snowrider3d.com/"},
+    {title:"Snow Rider 3D Hooda",id:"snow-rider-hooda",icon:"⛷️",url:"https://www.hoodamath.com/games/snowrider3d.html"},
+    {title:"Stack",id:"stack",icon:"🟦",url:"https://www.coolmathgames.com/0-stack"},
+    {title:"Bob the Robber",id:"bob-the-robber",icon:"🕵️",url:"https://www.coolmathgames.com/0-bob-the-robber"},
+    {title:"Vex 7",id:"vex-7",icon:"🤸",url:"https://www.crazygames.com/game/vex-7"},
+    {title:"World's Biggest Pac-Man",id:"pacman",icon:"👾",url:"https://worldsbiggestpacman.com/"}
+];
 
 export async function render(root: HTMLElement) {
-    const games = (await loadMetadata()).slice().sort((a, b) =>
-        (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' })
-    );
-
-    const state: BrowseState = { games, filtered: [], query: '' };
-    state.filtered = state.games;
-
     root.innerHTML = `
-    <section class="browse">
-      <div class="sparkle" aria-hidden="true"></div>
-      <div class="top">
-        <div class="search">
-          <input id="search" type="search" placeholder="Search games..." autocomplete="off" aria-label="Search games" />
+      <style>
+        .vapor-games { padding: 30px; }
+        .vapor-game-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill,minmax(125px,1fr));
+          gap: 24px;
+          margin-top: 30px;
+        }
+        .vapor-game {
+          border: 0;
+          background: transparent;
+          color: inherit;
+          cursor: pointer;
+          text-align: center;
+          opacity: 0;
+          transform: translateY(20px) scale(.8);
+          animation: vaporPop .5s ease forwards;
+        }
+        .vapor-game-icon {
+          width: 105px;
+          height: 105px;
+          margin: auto auto 10px;
+          display: grid;
+          place-items: center;
+          border-radius: 22px;
+          background: var(--ctp-surface0, #313244);
+          font-size: 52px;
+          box-shadow: 0 5px 15px #0002;
+          transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .vapor-game:hover .vapor-game-icon {
+          transform: translateY(-7px) scale(1.08);
+          box-shadow: 0 12px 24px #0004;
+        }
+        .vapor-game:active .vapor-game-icon {
+          transform: scale(.93);
+        }
+        @keyframes vaporPop {
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media(max-width:500px) {
+          .vapor-game-grid { grid-template-columns: repeat(3,1fr); gap: 14px; }
+          .vapor-game-icon { width: 76px; height: 76px; font-size: 38px; }
+        }
+      </style>
+      <section class="browse vapor-games">
+        <h1>🎮 Vapor Games</h1>
+        <p>Choose a game to play.</p>
+        <div class="vapor-game-grid">
+          ${games.map((game, i) => `
+            <button class="vapor-game" data-game="${game.id}"
+              style="animation-delay:${i * 45}ms">
+              <span class="vapor-game-icon">${game.icon}</span>
+              <span>${game.title}</span>
+            </button>
+          `).join('')}
         </div>
-      </div>
+        <div class="site-footer">Vapor · Localhost Games</div>
+      </section>
+    `;
 
-      <div class="grid" id="grid" aria-live="polite"></div>
-      <div class="site-footer">© Scaratek 2025 · <a href="https://github.com/scaratech/ama2" target="_blank" rel="noreferrer noopener">Repo</a></div>
-    </section>
-  `;
-
-    const grid = root.querySelector('#grid') as HTMLElement;
-    const search = root.querySelector('#search') as HTMLInputElement;
-    const searchBox = search.parentElement as HTMLElement;
-
-    const onSelectGame = (id: string) => {
-        try {
-            history.pushState({ game: id }, '', `?id=${encodeURIComponent(id)}`);
-        } catch { }
-
-        const mount = root.closest('#app') as HTMLElement || root;
-        mount.classList.remove('view-enter');
-        mount.classList.add('view-exit');
-
-        const done = () => {
-            mount.classList.remove('view-exit');
-
-            renderPlayer(mount, id, () => {
-                try { 
-                    history.pushState({ page: 'browse' }, '', `?page=browse`); 
-                } catch { }
-
-                mount.classList.remove('view-enter');
-                mount.classList.add('view-exit');
-
-                const backDone = () => {
-                    mount.classList.remove('view-exit');
-                    render(mount);
-
-                    requestAnimationFrame(() => mount.classList.add('view-enter'));
-                    mount.removeEventListener('animationend', backDone);
-                };
-
-                mount.addEventListener('animationend', backDone, { once: true });
-            });
-
-            requestAnimationFrame(() => mount.classList.add('view-enter'));
-            mount.removeEventListener('animationend', done);
-        };
-
-        mount.addEventListener('animationend', done, { once: true });
-    };
-
-    const updateSuggestions = (termRaw: string) => {
-        const term = termRaw.trim().toLowerCase();
-        const sugg = state.games.filter(g => g.title.toLowerCase().includes(term)).slice(0, 6);
-        const existing = searchBox.querySelector('.suggest');
-
-        if (existing) existing.remove();
-
-        if (term && sugg.length) {
-            searchBox.insertAdjacentHTML('beforeend', suggestionsHTML(sugg));
-            attachSuggestionHandlers();
-        }
-    };
-
-    const applyFilter = (q: string) => {
-        const term = q.trim().toLowerCase();
-        state.query = term;
-
-        const cards = Array.from(grid.querySelectorAll<HTMLElement>('.card'));
-
-        cards.forEach((card) => {
-            const title = card.dataset.title || '';
-            const id = card.dataset.id || '';
-            const match = !term || title.includes(term) || id.includes(term);
-
-            card.classList.toggle('hidden', !match);
-            if (match) card.classList.add('show');
+    root.querySelectorAll('.vapor-game').forEach(button => {
+        button.addEventListener('click', () => {
+            const game = games.find(g => g.id ===
+                (button as HTMLElement).dataset.game);
+            if (game) window.open(game.url, '_blank', 'noopener');
         });
-
-        updateSuggestions(term);
-    };
-
-    function attachCardHandlers() {
-        grid.querySelectorAll('.card').forEach(el => {
-            el.addEventListener('click', () => {
-                const id = (el as HTMLElement).dataset.id!;
-                onSelectGame(id);
-            });
-
-            el.addEventListener('keydown', (ev: KeyboardEvent) => {
-                if (ev.key === 'Enter' || ev.key === ' ') {
-                    (ev.currentTarget as HTMLElement).click();
-                    ev.preventDefault();
-                }
-            })
-        });
-    }
-
-    function attachSuggestionHandlers() {
-        root.querySelectorAll('.suggest-item').forEach(el => {
-            el.addEventListener('click', () => {
-                const id = (el as HTMLElement).dataset.id!;
-                const picked = state.games.find(g => g.id === id);
-
-                if (picked) {
-                    search.value = picked.title;
-                    applyFilter(picked.title);
-                    onSelectGame(id);
-                }
-
-                const exist = searchBox.querySelector('.suggest');
-                exist?.remove();
-            })
-        });
-    }
-
-    grid.innerHTML = state.games.map(gameCard).join('');
-    attachCardHandlers();
-
-    Array.from(grid.querySelectorAll<HTMLElement>('.card')).forEach((el, i) => {
-        requestAnimationFrame(() => setTimeout(() => el.classList.add('show'), i * 20));
-    });
-
-
-    search.addEventListener('input', (e) => applyFilter((e.target as HTMLInputElement).value));
-    search.addEventListener('focus', () => updateSuggestions(search.value));
-
-    document.addEventListener('click', (ev) => {
-        if (!searchBox.contains(ev.target as Node)) {
-            searchBox.querySelector('.suggest')?.remove();
-        }
     });
 }
