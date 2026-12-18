@@ -147,6 +147,7 @@ export function renderVapor(root: HTMLElement) {
       <header class="vapor-header">
         <button class="vapor-home-button" id="vapor-home" aria-label="Home">⌂ Home</button>
         <button class="vapor-games-button" id="vapor-games">🎮 Games</button>
+        <button class="vapor-games-button" id="vapor-settings">⚙️ Settings</button>
         <form class="vapor-address-form" id="vapor-address-form">
           <input class="vapor-address" id="vapor-address" value="${escapeHTML(currentURL)}"
             placeholder="Search Google or enter a website address..." autocomplete="url">
@@ -172,6 +173,7 @@ export function renderVapor(root: HTMLElement) {
 
   root.querySelector("#vapor-home")?.addEventListener("click", () => navigate("?page=home"));
   root.querySelector("#vapor-games")?.addEventListener("click", () => navigate("?page=games"));
+  root.querySelector("#vapor-settings")?.addEventListener("click", () => navigate("?page=settings"));
 
   root.querySelector("#vapor-address-form")?.addEventListener("submit", event => {
     event.preventDefault();
@@ -221,8 +223,15 @@ export function renderVapor(root: HTMLElement) {
         <p>Games installed: ${games.length}</p>
         <p>Search provider: Google</p>
         <p>Proxy status: Not connected</p>
+        <button id="open-vapor-proxy" type="button">
+          Open Vapor Proxy ↗
+        </button>
       </div>
     `;
+
+    content.querySelector("#open-vapor-proxy")?.addEventListener("click", () => {
+      window.open("/proxy/", "_blank", "noopener,noreferrer");
+    });
   } else if (page === "browser" && currentURL) {
     content.innerHTML = `
       <div class="vapor-toolbar">

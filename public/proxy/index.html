@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vapor Proxy</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #100b20, #291344, #100b20);
+  color: white;
+  font-family: Arial, sans-serif;
+  display: grid;
+  place-items: center;
+}
+
+.container {
+  width: min(700px, 90%);
+  text-align: center;
+}
+
+.logo {
+  font-size: 65px;
+  font-weight: bold;
+  font-style: italic;
+  color: #a879ff;
+}
+
+.subtitle {
+  color: #b9a7d9;
+  margin-bottom: 35px;
+}
+
+.panel {
+  background: #ffffff0d;
+  border: 1px solid #9d70d955;
+  border-radius: 18px;
+  padding: 30px;
+}
+
+input {
+  width: 100%;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid #7953ae;
+  background: #171025;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  margin-top: 16px;
+  padding: 14px 25px;
+  border: 0;
+  border-radius: 10px;
+  background: #8955dc;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover { background: #a477f0; }
+
+.status {
+  margin-top: 24px;
+  color: #c6b4e8;
+}
+
+.note {
+  font-size: 12px;
+  color: #9989b2;
+  margin-top: 24px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="logo">Vapor</div>
+  <div class="subtitle">Vapor Proxy</div>
+
+  <div class="panel">
+    <h2>Proxy Interface</h2>
+    <p>Enter a website address.</p>
+
+    <input id="address" type="url"
+      placeholder="https://example.com">
+
+    <button id="connect">Connect</button>
+
+    <div class="status" id="status">
+      ● Proxy backend not connected
+    </div>
+  </div>
+
+  <div class="note">
+    Vapor Proxy interface. A secure proxy backend
+    is required to route website requests.
+  </div>
+</div>
+
+<script>
+document.getElementById("connect").addEventListener("click", () => {
+  const address = document.getElementById("address").value.trim();
+  const status = document.getElementById("status");
+
+  try {
+    const url = new URL(address);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error();
+    }
+
+    status.textContent =
+      "Interface ready. Proxy backend not configured yet.";
+  } catch {
+    status.textContent = "Please enter a valid website URL.";
+  }
+});
+</script>
+</body>
+</html>
